@@ -1,0 +1,13 @@
+build/
+data/raw/
+data/graphs/
+third_party/
+*.aux
+*.log
+*.fls
+*.fdb_latexmk
+*.bbl
+*.blg
+*.out
+*.vtc
+__pycache__/

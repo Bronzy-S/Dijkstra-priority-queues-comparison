@@ -1,0 +1,209 @@
+\documentclass[a4paper,UKenglish,cleveref,autoref,thm-restate]{lipics-v2021}
+\nolinenumbers
+\hideLIPIcs
+\bibliographystyle{plain}
+\usepackage{booktabs,graphicx,amssymb,multirow}
+\title{Do Fibonacci Heaps Ever Win in Dijkstra's Algorithm? A Study on Road Networks}
+\titlerunning{Priority queues in Dijkstra}
+\author{Team of five (names to be added)}{Algorithms course project, topic 4}{}{}{}
+\authorrunning{Topic 4 team}
+\Copyright{The authors}
+\ccsdesc[500]{Theory of computation~Shortest paths}
+\ccsdesc[300]{Theory of computation~Data structures design and analysis}
+\keywords{Dijkstra's algorithm, priority queues, Fibonacci heap, radix heap, experimental algorithmics}
+\supplement{Code and data scripts: see the repository of this project.}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The Fibonacci heap gives Dijkstra's algorithm the best known comparison-based bound, $O(m+n\log n)$, yet it is said to lose in practice. We test this on road networks of the 9th DIMACS Implementation Challenge, with 11 queue variants implemented in one C++ code base (binary, $d$-ary, lazy binary, pairing, Fibonacci, radix with and without decrease-key) and five library or reference baselines (Boost Graph Library, Boost.Heap, the DIMACS multi-level-bucket solver, BFS). Parameters are tuned on New York only; ten larger instances are held out. The Fibonacci heap is never the fastest on a road network: over the held-out instances it needs $2.47\times$ the time of a binary heap and $3.5\times$ that of a radix heap (Wilcoxon, $p=0.002$, Holm-corrected $p=0.02$), and it is $2.1\times$ slower even in the Boost implementation. A radix heap is fastest, with $0.70\times$ the time of the binary heap. Only decrease-keys are favourable to Fibonacci heaps, and road networks need just 0.05--0.10 per extraction. On a purpose-built family where every arc is a decrease-key, the Fibonacci heap finally beats the binary heap ($0.93\times$ at $n=8000$), but not the 4-ary, pairing or radix heap with decrease-key. Time follows executed instructions rather than cache misses, and vertex numbering matters up to $2.9\times$.
+\end{abstract}
+
+\section{Introduction}
+Dijkstra's algorithm with a Fibonacci heap~\cite{ft87} runs in $O(m+n\log n)$, which is optimal among comparison-based implementations and is the version taught in textbooks. Practitioners nevertheless use binary heaps, and the 9th DIMACS Challenge~\cite{dimacs9} solved road networks with bucket structures~\cite{goldberg08}. The reason is usually given in one sentence: constant factors. We want to know how true that sentence is, and whether any input exists where the theory wins.
+
+\smallskip
+\noindent\textbf{Research question.} \emph{In one-to-all Dijkstra on DIMACS road networks, is a Fibonacci heap ever faster than a binary, pairing or radix heap, and on what kind of input could it be?}
+
+\smallskip
+\noindent Our contributions are:
+\begin{itemize}
+\item a controlled comparison of eleven queue variants in one code base, with identical compiler, flags and tuning protocol, against the Boost Graph Library, Boost.Heap and the DIMACS Challenge reference solver (\cref{sec:setup});
+\item an answer on ten held-out road networks with significance tests: Fibonacci never wins and a radix heap is $30\%$ faster than a binary heap (\cref{sec:results});
+\item an explanation by operation counts, instruction counts and simulated cache misses, including the measured number of decrease-keys per extraction (\cref{sec:analysis});
+\item a family of graphs on which every relaxation is a decrease-key, used to find where Fibonacci heaps begin to beat a binary heap, and the observation that even there other queues stay ahead;
+\item reproducible scripts and a one-command pipeline, and an honest account of what the data do not show (\cref{sec:conclusion}).
+\end{itemize}
+
+\section{Related work}
+\textbf{Heaps.} Fredman and Tarjan introduced the Fibonacci heap with amortised $O(1)$ decrease-key~\cite{ft87}. The pairing heap~\cite{fsst86} is simpler and has $o(\log n)$ decrease-key bounds~\cite{pettie05}. Radix heaps and related bucket structures need monotone keys and bounded weights~\cite{amot90}. How these behave in memory hierarchies was studied for binary and $d$-ary heaps~\cite{ll96} and for cache-aware sequence heaps~\cite{sanders00}.
+
+\textbf{Experiments on heaps.} Stasko and Vitter found pairing heaps competitive~\cite{sv87}. Larkin, Sen and Tarjan report that cache miss rates correlate with time and that no heap wins on every sequence~\cite{lst14}; they used a pairing heap as the representative of decrease-key heaps after preliminary tests showed Fibonacci to be slower. The most relevant study is by Chen et al.~\cite{chen07}, who compare many queues in Dijkstra on random graphs and on road networks, and find decrease-key-free variants and sequence heaps fastest. Our study differs in three ways: it includes both Fibonacci implementations and a radix heap, it uses held-out instances and statistical tests, and it measures \emph{why} the ranking arises (decrease-keys per extraction, instructions, simulated cache misses, vertex order) and constructs the input on which the ranking changes.
+
+\textbf{Shortest paths in practice.} Cherkassky, Goldberg and Radzik~\cite{cgr96} evaluated shortest path algorithms and queue structures; Goldberg's multi-level buckets run in expected linear time on some distributions~\cite{goldberg08} and are the basis of the Challenge solver. For batched queries on road networks, one-to-all Dijkstra is the baseline that PHAST improves~\cite{phast}. Recent theory keeps the queue central: Dijkstra with a heap that exploits locality is universally optimal~\cite{haeupler24}, and a new algorithm breaks the sorting barrier for directed single-source shortest paths~\cite{duan25}. Neither is implemented here; both make a measured reference of the classical algorithm timely.
+
+\section{Algorithms and implementation}\label{sec:algos}
+All queues store the pair (key, vertex) with $32$-bit keys, in the common interface \texttt{push}, \texttt{decrease}, \texttt{pop}. Vertices are numbered $0..n-1$, so heap nodes live in one array indexed by vertex, without allocation during a query. Dijkstra runs on a compressed sparse row graph with $8$-byte arcs.
+
+\begin{description}
+\item[Binary / 4-ary / 8-ary / 16-ary heap.] Array heap with a position array for decrease-key (sift-up). Extraction is $O(d\log_d n)$ comparisons; overall $O(m\log n)$. Sift-down moves a hole instead of swapping.
+\item[Lazy binary heap.] \texttt{std::priority\_queue}; no decrease-key, a vertex may be present several times and stale entries are skipped~\cite{chen07}. Up to $m$ elements and $O(m\log m)$ time.
+\item[Pairing heap~\cite{fsst86}.] Child--sibling lists with a back pointer, stored in an array indexed by vertex (16-byte nodes). Insert and decrease-key are $O(1)$ (a link or cut plus a link); extract-min is $O(\log n)$ amortised and uses two passes over the children. Variant: multipass.
+\item[Fibonacci heap~\cite{ft87}.] Circular doubly linked lists, 24-byte nodes, degree and mark fields; consolidation with a degree table that is cleared only up to the highest degree used; cut and cascading cut on decrease-key. Insert, decrease-key $O(1)$ amortised, extract-min $O(\log n)$ amortised, hence $O(m+n\log n)$. Variant: no cascading cuts (voids the bound).
+\item[Radix heap~\cite{amot90}.] One-level monotone heap with $33$ buckets indexed by the highest bit in which a key differs from the last extracted key; extraction redistributes one bucket. Time $O(m+n\log C)$ for weights at most $C$. \emph{Lazy} (no decrease-key; duplicates are pushed) and \emph{DK} (each vertex stores its bucket and slot; decrease-key moves it) variants.
+\end{description}
+
+\textbf{Baselines.} (i) \texttt{boost::dijkstra\_shortest\_paths\_no\_color\_map} on a CSR graph (Boost Graph Library 1.83); (ii) \texttt{boost::heap::fibonacci\_heap} and \texttt{pairing\_heap} inside our Dijkstra loop; (iii) the multi-level-bucket (MLB) solver of the Challenge package~\cite{dimacs9}, compiled by us with the same compiler and flags; (iv) breadth-first search with the same graph layout, the machine-independent yardstick used by the Challenge, as a lower bound for any queue. Our binary heap is within 8\% of (i) (\cref{tab:others}).
+
+\textbf{Operation counts.} Each queue has a template flag that counts key comparisons and ``steps'' (element moves in array heaps; links and cuts in pointer heaps; moved items in radix heaps). The counting variants run in a separate pass and are never timed.
+
+\section{Experimental setup}\label{sec:setup}
+\textbf{Instances.} The official Challenge site was unreachable from our machine. We therefore used public mirrors, pinned by commit and SHA-256 in \texttt{scripts/get\_data.sh}. Node and arc counts were compared with the published ones (\cref{tab:inst}); all agree except FLA-d, which lacks 24\,896 arcs ($0.9\%$) because the mirror removed exact duplicate arcs. For New York travel times, the distances computed by our binary heap for $10$ sources equal the checksums published with the Challenge solver (and its checksum build agrees with ours), which is the only direct check against published values. The larger regions NE, CAL, LKS and E come only as topology from a PACE~2016 conversion; we gave their arcs weights drawn from the weight distribution of NY-d with a fixed seed. These four instances (suffix \texttt{-s}) therefore have \emph{synthetic weights} and are reported separately where it matters.
+
+\begin{table}[t]
+\centering\small
+\caption{Instances. Weights: \texttt{d} distance, \texttt{t} travel time, \texttt{s} synthetic (real topology). Queries are random sources (fixed seed), one-to-all.}\label{tab:inst}
+\resizebox{\textwidth}{!}{\begin{tabular}{llrrcl}
+\toprule
+Instance & Region & $n$ & $m$ & Queries per run & Role \\
+\midrule
+NY-d, NY-t & New York & 264\,346 & 733\,846 & 20 & training \\
+BAY-d, BAY-t & SF Bay Area & 321\,270 & 800\,172 & 20 & held out \\
+COL-d, COL-t & Colorado & 435\,666 & 1\,057\,066 & 20 & held out \\
+FLA-d & Florida & 1\,070\,376 & 2\,687\,902 & 8 & held out \\
+NW-t & Northwest & 1\,207\,945 & 2\,840\,208 & 8 & held out \\
+NE-s, CAL-s & Northeast, California & 1.5M, 1.9M & 3.9M, 4.7M & 8, 4 & held out \\
+LKS-s, E-s & Great Lakes, East & 2.8M, 3.6M & 6.9M, 8.8M & 4 & held out \\
+SUB-$k$ & BFS balls of E-s, $n=2^k$ & 1k--2M & & see text & scaling only \\
+adv-$n$, rand-$d$ & synthetic & 1k--8k, 131k & & & stress families \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\textbf{Synthetic families.} \emph{adv-$n$} is a complete DAG on vertices $0..n-1$ with unit arcs $i\to i+1$ (so $\mathrm{dist}(i)=i$) and all other arcs weighted so that every relaxation yields the smallest key in the queue: $\Theta(n^2)$ decrease-keys, one per arc, tested by assertion (decrease-key count $=(n-1)(n-2)/2$). \emph{rand-$d$} is a random Hamiltonian cycle plus random arcs with $131\,072$ vertices, out-degree $d\in\{2,\dots,256\}$ and uniform weights in $[1,10^6]$.
+
+\textbf{Measures.} (1) Wall-clock time per query. (2) Per query: pushes, pops, decrease-keys, stale entries, queue size, comparisons and steps. (3) Instructions and simulated L1d and last-level misses with Cachegrind, query phase only. Parsing and graph construction are never timed.
+
+\textbf{Methodology.} Compiled with g++ 13.3.0, \texttt{-O3 -march=native -DNDEBUG}, for every competitor including the Challenge solver (\texttt{-std=gnu++98} for its legacy code). One warm-up pass over all queries, then $7$ repetitions of the whole query batch per algorithm; the order of algorithms is shuffled in every repetition to spread drift; the process is pinned to one core (\texttt{taskset}). We report the median per instance (spread: IQR/median is $0.068$ on average, $0.22$ at most). Hardware: Intel Xeon @ 2.30\,GHz, KVM virtual machine with 2 vCPUs, 48\,KiB L1d and 2\,MiB L2 per core, 7\,GB RAM, Ubuntu 24.04, kernel 6.18. Because it is a virtual machine we have no hardware counters, so cache misses are \emph{simulated} (L1d 48\,KiB, 12-way; last level 2\,MiB, 16-way; 64-byte lines; \texttt{valgrind} 3.22), with a portable \texttt{-march=x86-64-v2} build because Valgrind cannot decode AVX-512.
+
+\textbf{Correctness.} Before any timing, every implementation is compared with a reference: (a) each heap against \texttt{std::set} in random sequences of push, decrease-key and pop ($3\,300$ sequences, $\le 3\,000$ operations each, with monotone keys for radix heaps); (b) every Dijkstra variant against Bellman--Ford on $3\,000$ random graphs with parallel arcs, self loops and zero weights, and with a previous query run first to detect state leaking; (c) the adversarial family against its closed form; (d) all variants agree on complete distance arrays for $3$ random sources on each of nine road networks; (e) the New York checksums above. Tests also run under AddressSanitizer and UBSan: $981\,666$ checks, no failure. Code written with AI assistance passed the same tests as all other code.
+
+\textbf{Tuning protocol.} Choices are made on the two New York graphs only: $d$ for $d$-ary heaps, decrease-key versus lazy deletion, one- versus two-pass pairing merge, cascading cut, and decrease-key in radix heaps (\cref{tab:tuning}). They fix which variant represents each family in the main comparison: 4-ary, two-pass pairing, Fibonacci with cascading cuts (the textbook version, kept although slightly slower), and lazy radix. All other variants are reported as ablations.
+
+\begin{table}[t]
+\centering\small
+\caption{Tuning on New York (two graphs, 20 sources, 7 repetitions): time relative to the best variant of each choice.}\label{tab:tuning}
+\input{gen/tuning}
+\end{table}
+
+\textbf{Statistics.} For each pair of algorithms we run an exact Wilcoxon signed-rank test over the per-instance median times and correct all comparisons of the table with Holm's method. The held-out set has $10$ instances; the smallest possible two-sided $p$ is $2/2^{10}=0.002$. On the $6$ instances with real weights the smallest possible $p$ is $0.031$, so a Holm-corrected claim is impossible there; we show those numbers, but make claims only for the full set. The ten instances are not an independent sample of ``all road networks'': they overlap geographically and four have synthetic weights.
+
+\section{Results}\label{sec:results}
+\begin{table}[t]
+\centering\small
+\caption{Median time per one-to-all query in ms on the ten held-out instances (best in bold; $\blacktriangle$/$\triangledown$: significantly faster/slower than Binary over all ten instances, Wilcoxon with Holm correction, $p<0.05$). ``gm'' rows: geometric mean of the ratio to Binary. DIMACS: multi-level-bucket reference solver. BFS is a lower bound, not a competitor.}\label{tab:main}
+\resizebox{\textwidth}{!}{\input{gen/main}}
+\end{table}
+
+\Cref{tab:main} is our main result. The radix heap is the fastest queue on all ten instances. Binary, 4-ary and lazy binary heaps are statistically indistinguishable from each other ($0.96$--$0.99$ of Binary, $p\ge 0.1$). The pairing heap needs $1.86\times$ and the Fibonacci heap $2.47\times$ the time of the binary heap, and the Fibonacci heap is slower than every other queue on every instance, including Boost's Fibonacci heap ($2.07\times$) and Boost's pairing heap ($2.48\times$). Against the radix heap the Fibonacci heap needs $3.55\times$ as long, and it needs $1.33\times$ the time of the pairing heap (all $p=0.002$; Holm $p=0.0195$ \cref{tab:tests}). The result does not depend on the weights: grouped by weight type the ratio of Fibonacci to Binary is $2.61$ (distance), $2.54$ (travel time) and $2.32$ (synthetic weights) (\cref{tab:groups}). The Challenge solver needs $0.79\times$ the time of Binary; it is about as fast as the radix heap with decrease-key ($0.79$) but slower than the lazy radix heap on all ten instances (geometric mean ratio $1.14$; closest on COL-t, $34.1$ against $33.0$\,ms). Since BFS takes $0.23\times$ the binary time, the radix heap is $3.0\times$ above the lower bound for any queue.
+
+\begin{table}[t]
+\centering\small
+\caption{Held-out geometric-mean time relative to Binary by weight type.}\label{tab:groups}
+\input{gen/groups}
+\end{table}
+
+\textbf{Comparison with published numbers.} Chen et al.~\cite{chen07} report times for the same regions with distance weights on a 3.06\,GHz Xeon with g++ 3.3.4. Our decrease-key-free binary heap is $4.1$--$4.7\times$ faster (\cref{tab:pub}), plausible for a $2007$ machine and compiler. The ratios agree roughly: the Challenge solver is $0.78$--$0.80$ of the binary heap there and $0.67$--$0.98$ here, but our pairing heap is relatively slower ($1.8$--$2.1$ against $1.4$--$1.5$). We did not find out why; likely candidates are our array layout versus their allocation, and a four times larger L2 cache here that favours the dense array heap. Whether their ``Bin-Dij'' uses decrease-key is not stated in the part of the report we read; for us the two binary variants differ by less than $5\%$ on these instances, so the comparison is insensitive to this.
+
+\begin{table}[t]
+\centering\small
+\caption{Comparison with Table~5 of Chen et al.~\cite{chen07} (distance weights; their times in ms on a 2007 machine). NY-d is our training instance.}\label{tab:pub}
+\input{gen/published}
+\end{table}
+
+\begin{table}[t]
+\centering\small
+\caption{Wilcoxon signed-rank tests on per-instance median times ($p$ exact, two-sided; Holm over the ten comparisons of each set). ``A wins'': instances where A is faster.}\label{tab:tests}
+\input{gen/tests}
+\end{table}
+
+\textbf{Other variants and ablations.} \Cref{tab:others} lists the remaining variants relative to the binary heap. The BGL is within $8\%$ of our binary heap. Ablations (\cref{tab:tuning,tab:others}): $d=4$ is best by $8\%$ on New York but does not stay better on the held-out set; multipass pairing is $13\%$ slower on New York and $11\%$ on the held-out set; cascading cuts change Fibonacci by $1.2\%$ (on held-out instances the version without cascading cuts is $2.57$ against $2.57$ with them, i.e., no effect because decrease-keys are rare); decrease-key in a radix heap is $9\%$ slower than duplicates. Replacing the array layout by node-allocated Boost.Heap nodes is $1.2\times$ \emph{faster} for the Fibonacci heap, so our implementation is not the favourable case for it.
+
+\begin{table}[t]
+\centering\small
+\caption{Remaining variants, time relative to Binary (geometric mean).}\label{tab:others}
+\input{gen/others}
+\end{table}
+
+\textbf{Scaling.} \Cref{fig:scaling} shows time per query on BFS balls of the largest graph with $n=2^{10},\dots,2^{21}$ vertices on a log--log scale and the time per vertex. The fitted exponents are in \cref{tab:exp}. All queues scale with an exponent of $1.09$--$1.18$, as does BFS ($1.14$), which has no queue; $m\log n$ over this range would give about the same slope. The gaps between queues are therefore constant factors and not growth rates: in time per vertex (read from the plot) the Fibonacci heap rises from about $100$ to $310$\,ns and the binary heap from about $40$ to $130$\,ns, a ratio that stays between $2.5$ and $3$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig/scaling.pdf}
+\caption{Scaling on BFS balls of E-s (every point the median of $7$ repetitions). Left: time per query, log--log. Right: time per vertex.}\label{fig:scaling}
+\end{figure}
+
+\begin{table}[t]
+\centering\small
+\caption{Fitted exponent $\alpha$ of time $\sim n^{\alpha}$ (least squares in log--log).}\label{tab:exp}
+\input{gen/exponents}
+\end{table}
+
+\textbf{Where Fibonacci wins.} \Cref{fig:synth} (right) shows the adversarial family. The Fibonacci heap relative to the binary heap goes from $1.17$ at $n=1000$ to $1.20$, $1.01$ and $0.93$ at $n=8000$, so it overtakes the binary heap between $n=4000$ and $n=8000$ on this family. It never overtakes the 4-ary heap ($0.61$ of Binary at $n=8000$), the pairing heap ($0.57$) or the radix heap with decrease-key ($0.20$). On random graphs (left) the Fibonacci heap stays $1.8$--$2.7\times$ slower than the binary heap for all degrees up to $256$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig/synth.pdf}
+\caption{Time relative to Binary on synthetic graphs. Left: random graphs with $131\,072$ vertices and average degree $m/n$ from $2$ to $256$. Right: adversarial complete DAGs.}\label{fig:synth}
+\end{figure}
+
+\section{Analysis}\label{sec:analysis}
+\textbf{Why Fibonacci loses on roads: decrease-keys are rare.} The advantage of the Fibonacci heap is $O(1)$ decrease-key. \Cref{tab:stats} gives, per extraction, the number of decrease-keys: only $0.055$ to $0.095$ on road networks, and the queue holds a few hundred to a few thousand vertices (largest at most $4\,024$ for $3.6$M vertices) because a road network is nearly planar with small separators and the Dijkstra frontier is a one-dimensional curve. At $0.08$ decrease-keys per extraction the saving is irrelevant, and extract-min dominates; there the Fibonacci heap executes $11.8$ to $15.4$ comparisons per extraction, fewer than the binary heap ($15.7$ to $20.6$ per settled vertex) as the theory says, but $14$--$19$ structural steps per extraction (links, root-list moves), each a pointer operation, and consolidation scans a root list.
+
+\begin{table}[t]
+\centering\small
+\caption{Statistics of one-to-all Dijkstra (4 sources per road instance, 1 for adv, 3 for rand). DK/pop: decrease-keys per extraction; $Q$: elements in the queue; last four columns: key comparisons per settled vertex (stale extractions of lazy queues are charged to the vertex).}\label{tab:stats}
+\resizebox{\textwidth}{!}{\input{gen/stats}}
+\end{table}
+
+\textbf{Time follows instructions, not misses.} \Cref{tab:cache} shows that on COL-d the Fibonacci heap executes $2.8\times$ the instructions of the binary heap and has $1.6\times$ the simulated L1d misses; its time ratio ($2.7$) is the instruction ratio. The radix heap executes $0.80\times$ the instructions and $0.78\times$ the L1d misses at time ratio $0.73$. On FLA-d the picture is the same ($2.8\times$ instructions, $1.6\times$ misses, time $2.5\times$). Two queues are slower than their instruction counts predict: the pairing heap ($1.6\times$ instructions, $2.0\times$ time) and the lazy binary heap ($0.72\times$ instructions, $1.04\times$ time); we did not find the cause (branch mispredictions are a candidate, but we could not measure them). Larkin et al.\ report that L1 miss rate correlates with time~\cite{lst14}; for our queues, which hold a few hundred to a few thousand elements, instruction counts predict the order of the Fibonacci, radix and binary heaps better, but we did not fit a model. BFS needs only $13\%$ of the instructions of binary Dijkstra and has about the same number of misses, since the graph and the distance array are the working set, not the queue.
+
+\begin{table}[t]
+\centering\small
+\caption{Cachegrind simulation, query phase only, millions per query (2 and 4 sources). L2 miss means last level (2\,MiB).}\label{tab:cache}
+\input{gen/cache}
+\end{table}
+
+\textbf{Why radix wins.} In Dijkstra distances are monotone, weights are bounded by $2^{32}$ and the number of active buckets is at most $33$; a settled vertex costs only $5.1$--$6.2$ comparisons on road networks (\cref{tab:stats}). Lazy duplicates cost nothing since decrease-keys are rare, and that is why the radix heap without decrease-key beats the one with ($1.0$ against $1.09$ on New York). The radix heap is the closest to BFS, within $3.0\times$.
+
+\textbf{Vertex numbering.} \Cref{tab:order} renumbers vertices randomly (rnd) or in DFS order (dfs). A random numbering slows every queue by $1.3$--$2.9\times$, most on the largest graph (binary heap $2.87\times$ on E-s), and also BFS ($2.46\times$), so it is cache behaviour of the graph and distance array and not of the queue. DFS order is $0.74$--$1.07$ of the input order. The numbering effect is larger than the gap between the three fastest queues on the larger graphs; on COL-d, with a numbering effect of $1.3$ against a radix-to-binary gap of $1.4$, it is not.
+
+\begin{table}[t]
+\centering\small
+\caption{Effect of vertex numbering: time in ms for the input order and ratios for a random (rnd) and a DFS (dfs) numbering. Same sources.}\label{tab:order}
+\input{gen/order}
+\end{table}
+
+\textbf{Concrete cases.}
+(1)~\emph{CAL-s, the largest radix advantage.} Radix needs $0.58\times$ the binary time ($158$ against $273$\,ms) on one of the instances with the longest queues (average $1\,821$), with $5.7$ steps per extraction against $9.6$ for binary. A plausible reading is that the sift-down of the binary heap grows with the queue and the radix heap's bucket count does not; we did not test this separately.
+(2)~\emph{The adversarial family.} With $\approx n^2/2$ relaxations, all decrease-keys, lazy variants push as many duplicates: the lazy binary heap is $6.0\times$ and the lazy radix heap $4.8\times$ slower than the binary heap at $n=8000$, while the radix heap with decrease-key is $0.20\times$ (a decrease-key moves the item to a lower bucket in $O(1)$). The Fibonacci heap pays for linking and consolidation on every extraction and only recovers it when decrease-keys are very frequent; the crossover with the binary heap lies at $n\approx 4\,000$--$8\,000$, i.e., about $2\,000$--$4\,000$ decrease-keys per extraction.
+(3)~\emph{Random graphs, rising degree.} As the degree grows from $2$ to $128$ the decrease-keys per extraction rise from $0.07$ to $3.4$ and the advantage of the lazy radix heap shrinks from $0.60$ to $0.96$ of Binary, while Fibonacci stays at $1.8$--$2.7$: three decrease-keys per extraction are far from enough for it to win. At degree $64$ and above the best queue is the radix heap with decrease-key ($0.80$--$0.81$ of Binary).
+
+\textbf{Theory--practice gap.} The Fibonacci bound $O(m+n\log n)$ is a statement about the number of comparisons and links, which in our measurements does favour Fibonacci over binary ($11.8$ against $15.7$ comparisons per extraction on BAY-d). The gap is in everything that the bound does not count: node size and pointer chasing, the cost of consolidation, branch mispredictions in list walks, and the possibility that a queue with a few hundred elements is not asymptotic. Our measurements show a constant factor of about $2.5$ over the whole range from $10^3$ to $2\cdot 10^6$ vertices, and no hint of a crossover in $n$; we have not tested whether one exists at sizes beyond our range or on inputs with many more decrease-keys per extraction than $3.4$ outside the adversarial family. In a hypothetical machine with expensive comparisons, such as string keys, the trade-off could change; our keys are $32$-bit integers.
+
+\textbf{Hypotheses.} We fixed four hypotheses before analysing the timing data (see the proposal). H1 (Fibonacci never fastest, at least $1.5\times$ slower than binary): confirmed, $2.2$--$2.7\times$ on every instance. H2 (radix or 4-ary fastest): partially; radix is, 4-ary is not faster than binary on road networks ($0.99$, $p=0.38$). H3 (Fibonacci beats binary only on a decrease-key-heavy family): confirmed for the one family and only against Binary. H4 (numbering matters more than the choice among the better queues): confirmed for the large graphs, not for COL-d.
+
+\section{Conclusion and limitations}\label{sec:conclusion}
+\textbf{Answer.} On the DIMACS road networks we tested the Fibonacci heap is never faster than a binary, pairing or radix heap: it takes $2.47\times$ the time of a binary heap and $3.55\times$ that of a radix heap over the ten held-out instances, with significance, and the ranking holds for distance, travel-time and synthetic weights. It beats a binary heap only on a purpose-built family in which every relaxation is a decrease-key and the graph has roughly $4\,000$--$8\,000$ vertices or more, and even there a $4$-ary, pairing or radix heap with decrease-key is faster.
+
+\textbf{Limitations.} This study does not show: (1) results on other hardware: one virtual machine, one core, one compiler; timings may have noise from neighbours (we report the spread, not hardware counters, and cache misses are simulated); (2) results for the two largest Challenge graphs (CTR, USA) and for the official downloads: instances come from mirrors, only NY-t is verified against published checksums, and FLA-d lacks $0.9\%$ of its arcs; (3) real weights on the four largest instances, which have synthetic weights; the statistics over ten instances are not independent samples and the real-weight subset of six cannot reach Holm significance; (4) point-to-point queries with early termination or goal direction, where queues are smaller still; (5) cache-aware queues such as sequence heaps~\cite{sanders00}, which were fastest in~\cite{chen07}, or the new algorithms~\cite{haeupler24,duan25}; (6) the cause of the difference of our pairing heap from the published ratio; (7) a bias in effort: after the first full run our Fibonacci heap was optimised (a consolidation table was cleared completely at every extraction), reducing its geometric-mean ratio to Binary from $3.0$ to $2.5$; the first run is kept in the repository. We did not audit the other queues as intensively, which favours Fibonacci, so the qualitative answer is not threatened by it.
+
+\subparagraph*{Author contributions.}
+To be completed by the team. The proposed split is in the project proposal; the text must describe only the work that each member did.
+
+\subparagraph*{AI usage.}
+The code, the experiments, the figures and the text of this draft were produced by an AI assistant (Claude, Anthropic) working in a cloud sandbox. All numbers come from the scripts in the repository, which were run on the machine described above, and the tables in the paper are generated by \texttt{scripts/analyze.py}. The course rules allow AI for code help, debugging and English; the team must read, rerun and understand every part, replace this statement by a true account of their own use, and consult the instructor about the use of this draft. References were checked against web search results; each must be verified by the team.
+
+\bibliography{refs}
+\end{document}

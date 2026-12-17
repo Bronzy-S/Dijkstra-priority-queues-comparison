@@ -1,0 +1,123 @@
+tuning: d-ary arity -> 4ary {'binary': 1.078, '4ary': 1.0, '8ary': 1.092, '16ary': 1.173}
+tuning: binary decrease-key vs lazy -> binary {'binary': 1.0, 'lazy-binary': 1.011}
+tuning: pairing merge -> pairing {'pairing': 1.0, 'pairing-mp': 1.13}
+tuning: Fibonacci cascading -> fib-nocascade {'fibonacci': 1.012, 'fib-nocascade': 1.0}
+tuning: radix decrease-key -> radix {'radix': 1.0, 'radix-dk': 1.093}
+main: median IQR/median 0.068, max 0.218
+test[real] 4ary vs binary: ratio 0.990 wins 4/6 p=0.8438 holm=1.0000
+test[real] lazy-binary vs binary: ratio 1.005 wins 3/6 p=1.0000 holm=1.0000
+test[real] pairing vs binary: ratio 1.938 wins 0/6 p=0.0312 holm=0.3125
+test[real] fibonacci vs binary: ratio 2.572 wins 0/6 p=0.0312 holm=0.3125
+test[real] radix vs binary: ratio 0.717 wins 6/6 p=0.0312 holm=0.3125
+test[real] radix-dk vs binary: ratio 0.823 wins 6/6 p=0.0312 holm=0.3125
+test[real] boost-fib vs binary: ratio 2.120 wins 0/6 p=0.0312 holm=0.3125
+test[real] mlb vs binary: ratio 0.838 wins 6/6 p=0.0312 holm=0.3125
+test[real] fibonacci vs pairing: ratio 1.327 wins 0/6 p=0.0312 holm=0.3125
+test[real] fibonacci vs radix: ratio 3.587 wins 0/6 p=0.0312 holm=0.3125
+test[all] 4ary vs binary: ratio 0.985 wins 7/10 p=0.3750 holm=0.3750
+test[all] lazy-binary vs binary: ratio 0.964 wins 7/10 p=0.1055 holm=0.2109
+test[all] pairing vs binary: ratio 1.858 wins 0/10 p=0.0020 holm=0.0195
+test[all] fibonacci vs binary: ratio 2.467 wins 0/10 p=0.0020 holm=0.0195
+test[all] radix vs binary: ratio 0.696 wins 10/10 p=0.0020 holm=0.0195
+test[all] radix-dk vs binary: ratio 0.787 wins 10/10 p=0.0020 holm=0.0195
+test[all] boost-fib vs binary: ratio 2.066 wins 0/10 p=0.0020 holm=0.0195
+test[all] mlb vs binary: ratio 0.791 wins 10/10 p=0.0020 holm=0.0195
+test[all] fibonacci vs pairing: ratio 1.328 wins 0/10 p=0.0020 holm=0.0195
+test[all] fibonacci vs radix: ratio 3.546 wins 0/10 p=0.0020 holm=0.0195
+gm real {'binary': 1.0, '4ary': 0.99, 'lazy-binary': 1.005, 'pairing': 1.938, 'fibonacci': 2.572, 'radix': 0.717, 'radix-dk': 0.823, 'boost-fib': 2.12, 'mlb': 0.838, 'bfs': 0.236}
+gm all {'binary': 1.0, '4ary': 0.985, 'lazy-binary': 0.964, 'pairing': 1.858, 'fibonacci': 2.467, 'radix': 0.696, 'radix-dk': 0.787, 'boost-fib': 2.066, 'mlb': 0.791, 'bfs': 0.232}
+other 8ary: real 1.074 all 1.071
+other 16ary: real 1.168 all 1.178
+other pairing-mp: real 2.161 all 2.101
+other fib-nocascade: real 2.573 all 2.430
+other bgl: real 1.082 all 1.067
+other boost-pairing: real 2.492 all 2.483
+other boost-fib: real 2.120 all 2.066
+exponent binary: all 1.166 small 1.166 large 1.168
+exponent 4ary: all 1.179 small 1.189 large 1.175
+exponent lazy-binary: all 1.138 small 1.161 large 1.134
+exponent pairing: all 1.170 small 1.184 large 1.141
+exponent fibonacci: all 1.152 small 1.157 large 1.129
+exponent radix: all 1.086 small 1.047 large 1.122
+exponent radix-dk: all 1.104 small 1.059 large 1.115
+exponent boost-fib: all 1.148 small 1.145 large 1.145
+exponent bfs: all 1.142 small 1.235 large 1.138
+rand-2 {'4ary': 0.946, 'bfs': 0.168, 'binary': 1.0, 'boost-fib': 2.25, 'boost-pairing': 3.287, 'fibonacci': 2.632, 'lazy-binary': 0.922, 'pairing': 2.107, 'radix': 0.602, 'radix-dk': 0.665}
+rand-4 {'4ary': 0.921, 'bfs': 0.175, 'binary': 1.0, 'boost-fib': 2.42, 'boost-pairing': 3.485, 'fibonacci': 2.707, 'lazy-binary': 1.062, 'pairing': 1.992, 'radix': 0.644, 'radix-dk': 0.637}
+rand-8 {'4ary': 0.786, 'bfs': 0.175, 'binary': 1.0, 'boost-fib': 2.08, 'boost-pairing': 3.321, 'fibonacci': 1.982, 'lazy-binary': 0.888, 'pairing': 1.663, 'radix': 0.532, 'radix-dk': 0.57}
+rand-16 {'4ary': 0.899, 'bfs': 0.254, 'binary': 1.0, 'boost-fib': 2.353, 'boost-pairing': 3.674, 'fibonacci': 2.23, 'lazy-binary': 1.301, 'pairing': 1.841, 'radix': 0.675, 'radix-dk': 0.726}
+rand-32 {'4ary': 0.853, 'bfs': 0.243, 'binary': 1.0, 'boost-fib': 2.132, 'boost-pairing': 2.858, 'fibonacci': 1.844, 'lazy-binary': 1.263, 'pairing': 1.634, 'radix': 0.77, 'radix-dk': 0.825}
+rand-64 {'4ary': 0.93, 'bfs': 0.413, 'binary': 1.0, 'boost-fib': 2.084, 'boost-pairing': 2.509, 'fibonacci': 1.907, 'lazy-binary': 1.588, 'pairing': 1.624, 'radix': 0.938, 'radix-dk': 0.804}
+rand-128 {'4ary': 0.962, 'bfs': 0.552, 'binary': 1.0, 'boost-fib': 1.931, 'boost-pairing': 2.36, 'fibonacci': 1.813, 'lazy-binary': 1.484, 'pairing': 1.94, 'radix': 0.96, 'radix-dk': 0.807}
+rand-256 {'4ary': 0.968, 'bfs': 0.747, 'binary': 1.0, 'boost-fib': 2.105, 'boost-pairing': 2.709, 'fibonacci': 1.875, 'lazy-binary': 1.329, 'pairing': 1.707, 'radix': 0.883, 'radix-dk': 0.934}
+adv-1000 {'4ary': 0.672, 'bfs': 0.056, 'binary': 1.0, 'boost-fib': 1.523, 'boost-pairing': 1.234, 'fibonacci': 1.174, 'lazy-binary': 7.034, 'pairing': 0.745, 'radix': 4.878, 'radix-dk': 0.365}
+adv-2000 {'4ary': 0.691, 'bfs': 0.176, 'binary': 1.0, 'boost-fib': 1.44, 'boost-pairing': 1.168, 'fibonacci': 1.202, 'lazy-binary': 6.717, 'pairing': 0.784, 'radix': 4.753, 'radix-dk': 0.421}
+adv-4000 {'4ary': 0.653, 'bfs': 0.14, 'binary': 1.0, 'boost-fib': 1.316, 'boost-pairing': 1.062, 'fibonacci': 1.013, 'lazy-binary': 6.23, 'pairing': 0.632, 'radix': 4.902, 'radix-dk': 0.247}
+adv-8000 {'4ary': 0.609, 'bfs': 0.112, 'binary': 1.0, 'boost-fib': 1.213, 'boost-pairing': 0.947, 'fibonacci': 0.929, 'lazy-binary': 6.007, 'pairing': 0.568, 'radix': 4.756, 'radix-dk': 0.198}
+stats BAY-d: dk/pop 0.079 max 677 avg 327 cmp/pop {'binary': 15.7, '4ary': 17.1, 'lazy-binary': 10.2, 'pairing': 12.7, 'fibonacci': 11.8, 'fib-nocascade': 11.8, 'radix': 4.9, 'radix-dk': 4.8} steps/pop {'binary': 7.1, '4ary': 4.0, 'lazy-binary': 0.0, 'pairing': 12.7, 'fibonacci': 14.0, 'fib-nocascade': 14.0, 'radix': 4.9, 'radix-dk': 4.8}
+stats BAY-t: dk/pop 0.078 max 1637 avg 663 cmp/pop {'binary': 17.6, '4ary': 19.2, 'lazy-binary': 11.2, 'pairing': 14.2, 'fibonacci': 13.2, 'fib-nocascade': 13.2, 'radix': 5.4, 'radix-dk': 5.3} steps/pop {'binary': 8.0, '4ary': 4.5, 'lazy-binary': 0.0, 'pairing': 14.2, 'fibonacci': 15.9, 'fib-nocascade': 15.9, 'radix': 5.4, 'radix-dk': 5.4}
+stats COL-d: dk/pop 0.070 max 665 avg 330 cmp/pop {'binary': 15.7, '4ary': 17.1, 'lazy-binary': 10.5, 'pairing': 12.3, 'fibonacci': 11.7, 'fib-nocascade': 11.7, 'radix': 4.7, 'radix-dk': 4.7} steps/pop {'binary': 7.1, '4ary': 4.0, 'lazy-binary': 0.0, 'pairing': 12.4, 'fibonacci': 13.9, 'fib-nocascade': 13.9, 'radix': 4.7, 'radix-dk': 4.7}
+stats COL-t: dk/pop 0.067 max 1284 avg 607 cmp/pop {'binary': 17.3, '4ary': 18.9, 'lazy-binary': 11.4, 'pairing': 13.6, 'fibonacci': 12.9, 'fib-nocascade': 12.9, 'radix': 5.2, 'radix-dk': 5.1} steps/pop {'binary': 7.9, '4ary': 4.4, 'lazy-binary': 0.0, 'pairing': 13.7, 'fibonacci': 15.6, 'fib-nocascade': 15.6, 'radix': 5.2, 'radix-dk': 5.1}
+stats FLA-d: dk/pop 0.095 max 1198 avg 458 cmp/pop {'binary': 16.6, '4ary': 18.1, 'lazy-binary': 10.7, 'pairing': 13.4, 'fibonacci': 12.4, 'fib-nocascade': 12.4, 'radix': 5.1, 'radix-dk': 5.0} steps/pop {'binary': 7.5, '4ary': 4.2, 'lazy-binary': 0.0, 'pairing': 13.4, 'fibonacci': 14.8, 'fib-nocascade': 14.8, 'radix': 5.1, 'radix-dk': 5.0}
+stats NW-t: dk/pop 0.055 max 3066 avg 1395 cmp/pop {'binary': 19.4, '4ary': 21.2, 'lazy-binary': 12.5, 'pairing': 15.5, 'fibonacci': 14.8, 'fib-nocascade': 14.8, 'radix': 5.7, 'radix-dk': 5.7} steps/pop {'binary': 8.8, '4ary': 4.9, 'lazy-binary': 0.0, 'pairing': 15.5, 'fibonacci': 17.8, 'fib-nocascade': 17.8, 'radix': 5.7, 'radix-dk': 5.7}
+stats NE-s: dk/pop 0.094 max 3281 avg 1464 cmp/pop {'binary': 19.9, '4ary': 21.4, 'lazy-binary': 12.1, 'pairing': 16.0, 'fibonacci': 14.8, 'fib-nocascade': 14.8, 'radix': 5.7, 'radix-dk': 5.6} steps/pop {'binary': 9.2, '4ary': 5.1, 'lazy-binary': 0.0, 'pairing': 16.1, 'fibonacci': 18.0, 'fib-nocascade': 18.0, 'radix': 5.7, 'radix-dk': 5.7}
+stats CAL-s: dk/pop 0.078 max 3349 avg 1821 cmp/pop {'binary': 20.6, '4ary': 22.1, 'lazy-binary': 12.4, 'pairing': 16.5, 'fibonacci': 15.4, 'fib-nocascade': 15.4, 'radix': 5.7, 'radix-dk': 5.7} steps/pop {'binary': 9.6, '4ary': 5.2, 'lazy-binary': 0.0, 'pairing': 16.6, 'fibonacci': 18.7, 'fib-nocascade': 18.7, 'radix': 5.7, 'radix-dk': 5.7}
+stats LKS-s: dk/pop 0.081 max 2675 avg 1349 cmp/pop {'binary': 19.8, '4ary': 21.2, 'lazy-binary': 12.0, 'pairing': 16.0, 'fibonacci': 14.8, 'fib-nocascade': 14.8, 'radix': 5.7, 'radix-dk': 5.6} steps/pop {'binary': 9.2, '4ary': 5.0, 'lazy-binary': 0.0, 'pairing': 16.0, 'fibonacci': 18.0, 'fib-nocascade': 18.0, 'radix': 5.7, 'radix-dk': 5.7}
+stats E-s: dk/pop 0.073 max 4024 avg 1892 cmp/pop {'binary': 20.6, '4ary': 22.1, 'lazy-binary': 12.4, 'pairing': 16.5, 'fibonacci': 15.4, 'fib-nocascade': 15.4, 'radix': 5.7, 'radix-dk': 5.7} steps/pop {'binary': 9.6, '4ary': 5.2, 'lazy-binary': 0.0, 'pairing': 16.6, 'fibonacci': 18.7, 'fib-nocascade': 18.7, 'radix': 5.7, 'radix-dk': 5.7}
+stats adv-4000: dk/pop 1998.500 max 3999 avg 2000 cmp/pop {'binary': 20618.5, '4ary': 11114.0, 'lazy-binary': 42.4, 'pairing': 3997.0, 'fibonacci': 5989.6, 'fib-nocascade': 5989.6, 'radix': 12.1, 'radix-dk': 1.0} steps/pop {'binary': 18610.3, '4ary': 9099.8, 'lazy-binary': 0.0, 'pairing': 5995.5, 'fibonacci': 3985.1, 'fib-nocascade': 3985.1, 'radix': 12.1, 'radix-dk': 3.0}
+stats rand-2: dk/pop 0.072 max 26094 avg 17282 cmp/pop {'binary': 27.1, '4ary': 28.2, 'lazy-binary': 15.8, 'pairing': 20.7, 'fibonacci': 20.0, 'fib-nocascade': 20.0, 'radix': 7.8, 'radix-dk': 7.8} steps/pop {'binary': 13.1, '4ary': 6.8, 'lazy-binary': 0.0, 'pairing': 20.8, 'fibonacci': 24.9, 'fib-nocascade': 24.9, 'radix': 7.8, 'radix-dk': 7.8}
+stats rand-8: dk/pop 0.811 max 81231 avg 49458 cmp/pop {'binary': 31.8, '4ary': 32.1, 'lazy-binary': 18.5, 'pairing': 24.7, 'fibonacci': 23.4, 'fib-nocascade': 23.4, 'radix': 8.8, 'radix-dk': 8.3} steps/pop {'binary': 15.6, '4ary': 7.9, 'lazy-binary': 0.0, 'pairing': 25.5, 'fibonacci': 28.4, 'fib-nocascade': 28.3, 'radix': 8.8, 'radix-dk': 8.7}
+stats rand-32: dk/pop 2.076 max 112820 avg 61432 cmp/pop {'binary': 34.7, '4ary': 34.3, 'lazy-binary': 20.0, 'pairing': 28.8, 'fibonacci': 26.1, 'fib-nocascade': 25.9, 'radix': 8.9, 'radix-dk': 8.2} steps/pop {'binary': 17.0, '4ary': 8.5, 'lazy-binary': 0.0, 'pairing': 30.8, 'fibonacci': 29.4, 'fib-nocascade': 29.6, 'radix': 8.9, 'radix-dk': 9.4}
+stats rand-128: dk/pop 3.437 max 125152 avg 64513 cmp/pop {'binary': 37.3, '4ary': 36.2, 'lazy-binary': 20.8, 'pairing': 33.0, 'fibonacci': 28.6, 'fib-nocascade': 28.2, 'radix': 8.6, 'radix-dk': 7.5} steps/pop {'binary': 18.1, '4ary': 9.0, 'lazy-binary': 0.0, 'pairing': 36.4, 'fibonacci': 30.8, 'fib-nocascade': 30.5, 'radix': 8.6, 'radix-dk': 9.6}
+cache COL-d binary: instr 165.0M d1 1.053M ll 0.241M
+cache FLA-d binary: instr 429.3M d1 3.512M ll 0.639M
+cache COL-d 4ary: instr 146.6M d1 1.041M ll 0.241M
+cache FLA-d 4ary: instr 380.0M d1 3.431M ll 0.639M
+cache COL-d lazy-binary: instr 118.6M d1 0.698M ll 0.211M
+cache FLA-d lazy-binary: instr 302.3M d1 2.262M ll 0.558M
+cache COL-d pairing: instr 261.8M d1 1.333M ll 0.329M
+cache FLA-d pairing: instr 692.3M d1 4.473M ll 0.863M
+cache COL-d fibonacci: instr 459.6M d1 1.638M ll 0.388M
+cache FLA-d fibonacci: instr 1197.3M d1 5.545M ll 1.015M
+cache COL-d radix: instr 131.5M d1 0.816M ll 0.212M
+cache FLA-d radix: instr 328.5M d1 2.640M ll 0.562M
+cache COL-d radix-dk: instr 150.2M d1 1.335M ll 0.272M
+cache FLA-d radix-dk: instr 373.2M d1 4.337M ll 0.720M
+cache COL-d boost-fib: instr 363.0M d1 2.066M ll 0.271M
+cache FLA-d boost-fib: instr 924.6M d1 7.449M ll 0.720M
+cache COL-d bfs: instr 21.3M d1 1.134M ll 0.241M
+cache FLA-d bfs: instr 53.1M d1 2.795M ll 0.666M
+order COL-d binary: file 44.71 random x1.27 dfs x0.84
+order FLA-d binary: file 103.97 random x1.73 dfs x0.92
+order E-s binary: file 502.75 random x2.87 dfs x0.82
+order COL-d 4ary: file 44.03 random x1.42 dfs x0.91
+order FLA-d 4ary: file 112.40 random x1.45 dfs x0.87
+order E-s 4ary: file 497.98 random x2.46 dfs x0.85
+order COL-d lazy-binary: file 39.32 random x1.36 dfs x0.96
+order FLA-d lazy-binary: file 100.34 random x1.84 dfs x0.93
+order E-s lazy-binary: file 479.46 random x2.25 dfs x0.78
+order COL-d pairing: file 72.92 random x1.61 dfs x1.04
+order FLA-d pairing: file 201.98 random x2.09 dfs x0.91
+order E-s pairing: file 914.25 random x2.67 dfs x0.85
+order COL-d fibonacci: file 107.00 random x1.83 dfs x0.95
+order FLA-d fibonacci: file 265.34 random x1.82 dfs x0.96
+order E-s fibonacci: file 1194.24 random x2.46 dfs x0.82
+order COL-d radix: file 29.69 random x1.82 dfs x0.88
+order FLA-d radix: file 83.77 random x1.88 dfs x0.85
+order E-s radix: file 333.20 random x2.32 dfs x0.74
+order COL-d radix-dk: file 35.88 random x1.44 dfs x0.89
+order FLA-d radix-dk: file 92.71 random x1.62 dfs x0.87
+order E-s radix-dk: file 363.20 random x2.43 dfs x0.77
+order COL-d boost-fib: file 85.28 random x1.62 dfs x0.96
+order FLA-d boost-fib: file 218.89 random x2.00 dfs x0.92
+order E-s boost-fib: file 996.16 random x2.55 dfs x0.83
+order COL-d bfs: file 8.98 random x1.83 dfs x0.94
+order FLA-d bfs: file 23.14 random x1.87 dfs x1.07
+order E-s bfs: file 121.28 random x2.46 dfs x0.78
+group distance weights: {'4ary': 1.0, 'lazy-binary': 0.995, 'pairing': 1.929, 'fibonacci': 2.608, 'radix': 0.725, 'radix-dk': 0.832, 'mlb': 0.895}
+group travel-time weights: {'4ary': 0.98, 'lazy-binary': 1.015, 'pairing': 1.947, 'fibonacci': 2.537, 'radix': 0.709, 'radix-dk': 0.815, 'mlb': 0.784}
+group synthetic weights, large: {'4ary': 0.978, 'lazy-binary': 0.906, 'pairing': 1.744, 'fibonacci': 2.317, 'radix': 0.664, 'radix-dk': 0.735, 'mlb': 0.726}
+published NY-d: theirs pair/bin 1.50 dimacs/bin 0.79; ours 1.97 0.67; speed-up 4.3
+published BAY-d: theirs pair/bin 1.49 dimacs/bin 0.78; ours 2.10 0.98; speed-up 4.7
+published COL-d: theirs pair/bin 1.42 dimacs/bin 0.80; ours 1.91 0.91; speed-up 4.3
+published FLA-d: theirs pair/bin 1.39 dimacs/bin 0.80; ours 1.82 0.82; speed-up 4.1

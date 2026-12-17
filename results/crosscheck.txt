@@ -1,0 +1,22 @@
+NY-d: 39 checks, 0 failures
+NY-t: 39 checks, 0 failures
+BAY-d: 39 checks, 0 failures
+BAY-t: 39 checks, 0 failures
+COL-d: 39 checks, 0 failures
+COL-t: 39 checks, 0 failures
+FLA-d: 39 checks, 0 failures
+NW-t: 39 checks, 0 failures
+NE-s: 39 checks, 0 failures
+
+== DIMACS checksums NY-t, 10 sources
+d 124416308119 d 124416308119
+d 166517133290 d 166517133290
+d 152442617273 d 152442617273
+d 164820317516 d 164820317516
+d 125050312016 d 125050312016
+d 155464785670 d 155464785670
+d 118966696718 d 118966696718
+d 200878670013 d 200878670013
+d 191321830916 d 191321830916
+d 146181703161 d 146181703161
+mlbC checksum build == ours: YES

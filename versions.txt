@@ -1,0 +1,8 @@
+g++ 13.3.0
+boost 1.83.0
+valgrind 3.22
+python 3.13
+numpy 2.5.3
+pandas 3.0.5
+scipy 1.18.1
+matplotlib 3.11.2

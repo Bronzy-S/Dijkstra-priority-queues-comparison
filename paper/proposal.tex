@@ -1,0 +1,44 @@
+\documentclass[a4paper,UKenglish]{lipics-v2021}
+\nolinenumbers
+\hideLIPIcs
+\bibliographystyle{plain}
+\title{Proposal: Do Fibonacci Heaps Ever Win in Dijkstra's Algorithm?}
+\author{Team of five (names to be added)}{Algorithms course project, topic 4}{}{}{}
+\authorrunning{Topic 4 team}
+\Copyright{The authors}
+\ccsdesc[500]{Theory of computation~Shortest paths}
+\keywords{Dijkstra, priority queues, experimental algorithmics}
+\begin{document}
+\maketitle
+\section{Question and hypotheses}
+\textbf{Research question.} In one-to-all Dijkstra on DIMACS road networks, is a Fibonacci heap ever faster than a binary, pairing or radix heap, and if not, on what kind of input could it be?
+
+Hypotheses (fixed before the timing data were analysed):
+\begin{itemize}
+\item \textbf{H1.} On road networks the queue stays small and decrease-key operations are rare, so the Fibonacci heap is never fastest and is at least $1.5\times$ slower than a binary heap.
+\item \textbf{H2.} A radix heap or a $4$-ary heap is fastest.
+\item \textbf{H3.} A Fibonacci heap beats a binary heap only when most arc relaxations are decrease-keys (a purpose-built dense family), not on random graphs.
+\item \textbf{H4.} Vertex numbering changes running time more than the choice among the better queues.
+\end{itemize}
+
+\section{Algorithms, baselines, instances, measures}
+\textbf{Own implementations (C++20):} binary and $d$-ary heaps~\cite{ll96}, binary heap with lazy deletion~\cite{chen07}, pairing heap (two-pass and multipass)~\cite{fsst86}, Fibonacci heap~\cite{ft87}, radix heap with and without decrease-key~\cite{amot90}.
+\textbf{Library baselines:} Boost Graph Library Dijkstra, Boost.Heap Fibonacci and pairing heaps, and the DIMACS Challenge multi-level bucket solver~\cite{goldberg08,dimacs9}.
+\textbf{Instances:} DIMACS USA road networks~\cite{dimacs9}. Tuning on New York only; evaluation on other regions. Synthetic random and adversarial graphs in addition.
+\textbf{Measures:} time per query (median and IQR of at least five repetitions), operation and comparison counts, queue size, simulated cache misses. Paired Wilcoxon signed-rank tests with Holm correction.
+
+\section{Related work}
+Fibonacci heaps give Dijkstra an $O(m+n\log n)$ bound~\cite{ft87,dijkstra59}. Early and recent experiments find that constant factors and caches decide practice: array heaps benefit from cache-aware layout~\cite{ll96,sanders00}, pairing heaps were proposed and measured as a lighter alternative~\cite{fsst86,sv87}, decrease-key can often be dropped~\cite{chen07}, and no heap wins on all workloads~\cite{lst14}. On road networks, bucket-based queues bring Dijkstra close to breadth-first search~\cite{cgr96,goldberg08,phast}. We add a controlled study of \emph{why} the theoretical ranking fails, including inputs chosen to favour the Fibonacci heap.
+
+\section{Work split (proposed)}
+\begin{description}
+\item[Member 1:] binary, $d$-ary and lazy heaps; correctness tests.
+\item[Member 2:] pairing and Fibonacci heaps; ablations.
+\item[Member 3:] radix heaps and library baselines.
+\item[Member 4:] instance pipeline and benchmarking harness.
+\item[Member 5:] statistics, plots, cache simulation and writing lead.
+\end{description}
+\section{Risks}
+The official download site may be unreachable (fallback: public mirrors, with node and arc counts checked). The test machine may be a shared virtual machine without hardware counters (fallback: interleaved repetitions and cache simulation).
+\bibliography{refs}
+\end{document}
