@@ -14,8 +14,7 @@ in one-to-all Dijkstra on DIMACS 9th Challenge road networks.
     ./reproduce.sh
 
 It needs Linux, g++ 13 or newer, Boost 1.83 (headers), valgrind with
-`cachegrind.h`, Perl, and `pip install -r requirements.txt`. The committed PDFs are the current report deliverables; `reproduce.sh` regenerates the data, experiments, tables, and plots, but does not rebuild those PDFs from the LaTeX sources.
-The paper and proposal PDFs are maintained as deliverables independently of their retained `.tex` sources. Compiling those sources manually will regenerate and overwrite the corresponding PDFs.
+`cachegrind.h`, Perl, a LaTeX installation, and `pip install -r requirements.txt`.
 Versions used for the paper are in `versions.txt`. Benchmarks take about 70
 minutes and are pinned to CPU 1 with `taskset`.
 
