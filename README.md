@@ -3,6 +3,12 @@
 Algorithms course project, topic 4. An experimental comparison of priority queues
 in one-to-all Dijkstra on DIMACS 9th Challenge road networks.
 
+### Authors 
+- Seif Al-Sherif
+- Ibrahim Ahmed 
+- Mahmoud Yassen
+- Nada El-Sayed
+
 ## Run everything with one command
 
     ./reproduce.sh
